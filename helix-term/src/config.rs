@@ -58,12 +58,15 @@ impl Display for ConfigLoadError {
 impl Config {
     pub fn load(
         global: Result<String, ConfigLoadError>,
-        local: Result<String, ConfigLoadError>,
+        // Source: https://github.com/openbsd/ports/blob/master/editors/helix/patches/patch-helix-term_src_config_rs 
+        // Do not load config because of the danger of remote execution
+        _local: Result<String, ConfigLoadError>,
     ) -> Result<Config, ConfigLoadError> {
         let global_config: Result<ConfigRaw, ConfigLoadError> =
             global.and_then(|file| toml::from_str(&file).map_err(ConfigLoadError::BadConfig));
-        let local_config: Result<ConfigRaw, ConfigLoadError> =
-            local.and_then(|file| toml::from_str(&file).map_err(ConfigLoadError::BadConfig));
+        // Source: https://github.com/openbsd/ports/blob/master/editors/helix/patches/patch-helix-term_src_config_rs
+        // Do not load config because of the danger of remote execution
+        let local_config: Result<ConfigRaw, ConfigLoadError> = Err(ConfigLoadError::default());
         let res = match (global_config, local_config) {
             (Ok(global), Ok(local)) => {
                 let mut keys = keymap::default();
@@ -120,8 +123,8 @@ impl Config {
     pub fn load_default() -> Result<Config, ConfigLoadError> {
         let global_config =
             fs::read_to_string(helix_loader::config_file()).map_err(ConfigLoadError::Error);
-        let local_config = fs::read_to_string(helix_loader::workspace_config_file())
-            .map_err(ConfigLoadError::Error);
+        // Loading untrusted local configuration runnign commands is not secure
+        let local_config = Err::<String, ConfigLoadError>(ConfigLoadError::default());
         Config::load(global_config, local_config)
     }
 }

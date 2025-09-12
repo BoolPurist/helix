@@ -11,7 +11,9 @@ pub fn default_lang_config() -> toml::Value {
 pub fn user_lang_config() -> Result<toml::Value, toml::de::Error> {
     let config = [
         crate::config_dir(),
-        crate::find_workspace().0.join(".helix"),
+        // See patch of BSD: https://github.com/openbsd/ports/blob/master/editors/helix/patches/patch-helix-loader_src_config_rs
+        // Not secure to load local helix configurations being able to run commands
+        // crate::find_workspace().0.join(".helix"),
     ]
     .into_iter()
     .map(|path| path.join("languages.toml"))

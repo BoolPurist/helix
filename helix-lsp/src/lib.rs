@@ -682,6 +682,7 @@ impl Registry {
         doc_path: Option<&'a std::path::PathBuf>,
         root_dirs: &'a [PathBuf],
         enable_snippets: bool,
+        autostart: bool,
     ) -> impl Iterator<Item = (LanguageServerName, Result<Arc<Client>>)> + 'a {
         language_config.language_servers.iter().filter_map(
             move |LanguageServerFeatures { name, .. }| {
@@ -703,6 +704,11 @@ impl Registry {
                     }) {
                         return Some((name.to_owned(), Ok(client.clone())));
                     }
+                } else if !autostart {
+                    // Source: https://github.com/helix-editor/helix/pull/12085/files#diff-e6ed08649c7d2a17eb2784c889bde112e25d7c717b152ea584257177fca9bd63
+                    // If autostart LSP turned off, do not automatically start a client for server
+                    // Try emulate the empty clients list behavior for disable LSP
+                    return None;
                 }
                 match self.start_client(
                     name.clone(),

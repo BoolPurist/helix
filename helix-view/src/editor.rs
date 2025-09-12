@@ -471,12 +471,14 @@ pub struct LspConfig {
     pub snippets: bool,
     /// Whether to include declaration in the goto reference query
     pub goto_reference_include_declaration: bool,
+    pub autostart: bool,
 }
 
 impl Default for LspConfig {
     fn default() -> Self {
         Self {
             enable: true,
+            autostart: false,
             display_progress_messages: false,
             display_messages: true,
             auto_signature_help: true,
@@ -1527,7 +1529,7 @@ impl Editor {
         // store only successfully started language servers
         let language_servers = lang.as_ref().map_or_else(HashMap::default, |language| {
             self.language_servers
-                .get(language, path.as_ref(), root_dirs, config.lsp.snippets)
+                .get(language, path.as_ref(), root_dirs, config.lsp.snippets, config.lsp.autostart)
                 .filter_map(|(lang, client)| match client {
                     Ok(client) => Some((lang, client)),
                     Err(err) => {
