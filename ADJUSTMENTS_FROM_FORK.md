@@ -1,6 +1,6 @@
 ## Adjustment of this fork
 
-## [0.1.0v based on helix 25.07.1](todo) - 09.12.2025
+## [0.1.0v based on helix 25.07.1](https://github.com/BoolPurist/helix/releases/tag/forked-0.1.0-based-on-25.7.1) - 09.12.2025
 
 ### Added
 
