@@ -52,6 +52,7 @@ async fn main_impl() -> Result<i32> {
 {} {}
 {}
 {}
+{}
 
 USAGE:
     hx [FLAGS] [files]...
@@ -79,6 +80,7 @@ FLAGS:
             env!("CARGO_PKG_NAME"),
             VERSION_AND_GIT_HASH,
             env!("CARGO_PKG_AUTHORS"),
+            format!("Forked by {}", "BoolPurist"),
             env!("CARGO_PKG_DESCRIPTION"),
             helix_loader::default_log_file().display(),
         );

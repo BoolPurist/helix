@@ -5,8 +5,11 @@ use std::process::Command;
 const MAJOR: &str = env!("CARGO_PKG_VERSION_MAJOR");
 const MINOR: &str = env!("CARGO_PKG_VERSION_MINOR");
 const PATCH: &str = env!("CARGO_PKG_VERSION_PATCH");
+// Make sure one knows that this is a forked version
+const FORKED_VERSION: &str = "0.1.0";
 
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
     let git_hash = Command::new("git")
         .args(["rev-parse", "HEAD"])
         .output()
@@ -21,13 +24,19 @@ fn main() {
     } else {
         MINOR.to_string()
     };
-    let calver = if PATCH == "0" {
+    let mut calver = if PATCH == "0" {
         format!("{MAJOR}.{minor}")
     } else {
         format!("{MAJOR}.{minor}.{PATCH}")
     };
+
+    calver = format!(
+        "forked version: v{} based upstream v{}",
+        FORKED_VERSION, calver,
+    );
+
     let version: Cow<_> = match &git_hash {
-        Some(git_hash) => format!("{} ({})", calver, &git_hash[..8]).into(),
+        Some(git_hash) => format!("{}, commit id: ({})", calver, &git_hash[..8]).into(),
         None => calver.into(),
     };
 
